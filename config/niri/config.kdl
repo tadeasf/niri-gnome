@@ -230,3 +230,7 @@ binds {
     Ctrl+Alt+Delete { quit; }
     Mod+Shift+E { quit; }
 }
+
+// Optional desktop-shell override written by niri-shell (caelestia-niri repo) in Caelestia mode.
+// Absent in niri-gnome mode, so this line is a no-op there.
+include optional=true "/run/user/1000/niri-shell.kdl"
