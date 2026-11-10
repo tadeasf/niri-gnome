@@ -108,11 +108,11 @@ cursor {
     xcursor-size 24
 }
 
-// Fixed 4 workspaces like GNOME; named workspaces persist even when empty.
+// At least 4 workspaces like GNOME: named workspaces persist even when empty, and niri always
+// keeps one empty workspace after the last, so three named ones give four.
 workspace "1"
 workspace "2"
 workspace "3"
-workspace "4"
 
 // Firefox/Zen picture-in-picture player floats (host "firefox" and Flatpak "org.mozilla.firefox").
 window-rule {
@@ -191,11 +191,11 @@ binds {
     Mod+1 { focus-workspace "1"; }
     Mod+2 { focus-workspace "2"; }
     Mod+3 { focus-workspace "3"; }
-    Mod+4 { focus-workspace "4"; }
+    Mod+4 { focus-workspace 4; } // by index: the fourth is unnamed, see the workspace lines above
     Mod+Shift+1 { move-column-to-workspace "1"; }
     Mod+Shift+2 { move-column-to-workspace "2"; }
     Mod+Shift+3 { move-column-to-workspace "3"; }
-    Mod+Shift+4 { move-column-to-workspace "4"; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
 
     Mod+Space       { switch-layout "next"; }
     Mod+Shift+Space { switch-layout "prev"; }
