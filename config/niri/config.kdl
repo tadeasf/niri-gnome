@@ -120,6 +120,12 @@ window-rule {
     open-floating true
 }
 
+// CopyQ (Mod+Shift+O): floating; niri centers new floating windows by default.
+window-rule {
+    match app-id=r#"^com\.github\.hluk\.copyq$"#
+    open-floating true
+}
+
 // Floating windows (dialogs, picture-in-picture, Super+V) get a soft shadow so they read as "on top";
 // tiled windows stay flat and edge-to-edge. Values come from layout { shadow }.
 window-rule {
