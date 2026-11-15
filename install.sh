@@ -63,7 +63,7 @@ done < <(find . -type f -not -path "*/__pycache__/*" -print0)
 # bar, switcher, menus etc. are user units WantedBy=niri.service: they start with niri only, never in GNOME
 if command -v systemctl >/dev/null; then
   systemctl --user daemon-reload
-  (cd "$repo/config/systemd/user" && systemctl --user enable -- *.service) && echo "enabled    niri session units"
+  (cd "$repo/config/systemd/user" && systemctl --user enable -- *.service *.path) && echo "enabled    niri session units"
 fi
 
 if command -v niri >/dev/null; then
