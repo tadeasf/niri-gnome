@@ -9,6 +9,11 @@ case ${1:-} in
   prepare)
     # shortcut: plain sed strips file://, a percent-encoded path would break (same as niri-swaybg.service)
     src=$(gsettings get org.gnome.desktop.background picture-uri-dark | sed -e "s|^.file://||" -e "s|.\$||")
+    # Caelestia mode (niri-shell) has its own wallpaper; niri-backdrop-refresh.path re-runs this when it changes
+    cae=${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/wallpaper/path.txt
+    if grep -qx caelestia "${XDG_CONFIG_HOME:-$HOME/.config}/niri-shell/mode" 2>/dev/null && [ -s "$cae" ]; then
+      src=$(cat "$cae")
+    fi
     mkdir -p "${out%/*}"
     if [ ! -s "$out" ] || [ "$(cat "$out.src" 2>/dev/null)" != "$src" ] || [ "$src" -nt "$out" ]; then
       # shrink first: blurring a 4x-upscaled wallpaper at full size takes seconds, this takes ~0.2 s
