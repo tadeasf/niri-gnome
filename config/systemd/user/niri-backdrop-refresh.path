@@ -1,0 +1,11 @@
+[Unit]
+Description=Re-blur the overview backdrop when the wallpaper or niri-shell mode changes
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Path]
+PathChanged=%h/.config/niri-shell/mode
+PathChanged=%h/.local/state/caelestia/wallpaper/path.txt
+
+[Install]
+WantedBy=niri.service

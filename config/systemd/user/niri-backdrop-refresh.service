@@ -1,0 +1,9 @@
+[Unit]
+Description=Re-blur the overview backdrop (started by niri-backdrop-refresh.path)
+Requisite=niri-backdrop.service
+After=niri-backdrop.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/niri/backdrop.sh prepare
+ExecStart=%h/.config/niri/backdrop.sh show

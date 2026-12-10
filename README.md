@@ -36,6 +36,7 @@ between the two at the login screen.
 | rofi | `config/niri/rofi/arcmenu.rasi` | app launcher that looks like ArcMenu's "Runner" layout |
 | niri-panels | `config/niri/panels/niri-panels.py` | quick settings menu and notifications/weather menu |
 | mako | `config/mako/config` | notification banners styled like GNOME's |
+| session units | `config/systemd/user/niri-*.service` | start the bar, switcher, menus and wallpaper with niri (never in GNOME) and restart them if they crash |
 | autostart overrides | `config/autostart/picom.desktop`, `nm-applet.desktop` | keep picom and the redundant nm-applet tray icon out of niri (GNOME unaffected) |
 
 Everything in `config/` mirrors `~/.config/`. `install.sh` symlinks each file into place.
@@ -44,16 +45,27 @@ Everything in `config/` mirrors `~/.config/`. `install.sh` symlinks each file in
 
 ### niri
 
-- **Wallpaper:** `swaybg` starts with whatever wallpaper GNOME uses, read from
+- **Wallpaper:** `swaybg` (`niri-swaybg.service`) starts with whatever wallpaper GNOME uses, read from
   `gsettings get org.gnome.desktop.background picture-uri-dark` at login. Change it in GNOME and niri
   follows on the next login. `layout { background-color "transparent" }` lets it show through on every
   workspace. On a machine without GNOME, replace that line with `swaybg -i /path/to/image`.
+- **Overview backdrop:** in the overview (Super+A) the workspaces float over a blurred, darkened copy of the
+  wallpaper. `niri-backdrop.service` runs `config/niri/backdrop.sh`, which makes the copy with ImageMagick
+  (cached in `~/.cache/niri/`, redone only when the wallpaper changes) and shows it with a second wallpaper
+  tool, `awww`, whose layer a `layer-rule` puts into the backdrop.
 - **No gaps, thin borders:** `gaps 0` gives every pixel to windows. The focused window gets a 2px white
   `border` and the others get a near-black one. A border instead of niri's `focus-ring`, because the ring
   is drawn outside the window and the neighbouring windows cover it when there are no gaps.
 - **Mouse:** copied from GNOME (`accel-profile "flat"`, the same `accel-speed`, natural scrolling), so
   the pointer moves the same in both sessions.
 - **Workspaces:** four fixed, named workspaces, like a fixed-workspace GNOME setup.
+- **Volume/brightness OSD:** the media keys go through `swayosd-client`, which shows a GNOME-style pill
+  (`config/niri/swayosd/style.css`) and caps volume at 100%. On Fedora `swayosd` comes from the Terra repo.
+- **USB drives** mount by themselves under `/run/media/$USER` (`udiskie`), as they do in GNOME.
+- **Lock screen:** Super+Escape (and the lock button in quick settings) runs `config/niri/lock.sh`, which
+  starts `hyprlock` with its own config (`config/niri/hyprlock.conf`, so a Hyprland one is left alone):
+  a blurred, dimmed screenshot of your desktop, a big clock, your avatar (`~/.face` or the GNOME account
+  picture) and a pill password field.
 - **Polkit:** under GNOME, GNOME Shell shows password prompts. niri doesn't, so the config starts
   `mate-polkit`'s agent. Without one, `pkexec` and "enter your password" dialogs never appear.
 
@@ -126,7 +138,7 @@ like GNOME.
 **Quick settings** (inspired by GNOME's menu and DankMaterialShell's control center):
 
 - your avatar (`~/.face` or the GNOME account picture) and name, with uptime
-- screenshot, Settings (`gnome-control-center`), lock (`swaylock`) and a power button that unfolds
+- screenshot, Settings (`gnome-control-center`), lock (hyprlock, see below) and a power button that unfolds
   Suspend, Restart, Power Off and Log Out
 - a volume slider (`wpctl`), mute on the speaker icon, `pavucontrol` behind the arrow; a brightness slider
   appears on laptops (`brightnessctl`)
@@ -200,11 +212,9 @@ this repo, so whatever you change (in either place) is already a change in git.
 
 - **Save a change:** edit as usual, then `git add -A && git commit -m "..." && git push` in the repo.
 - **Apply a change:** niri reloads `config.kdl` the moment you save it. Check it with
-  `niri validate -c ~/.config/niri/config.kdl`. waybar and mako need a restart:
-  `pkill -x waybar && niri msg action spawn-sh -- "waybar -c ~/.config/niri/waybar/config.jsonc -s ~/.config/niri/waybar/style.css"`,
-  and `makoctl reload`.
-  For the switcher or the menus: `pkill -f niri-switcher.py; niri msg action spawn-sh -- "~/.config/niri/switcher/niri-switcher.py"`
-  (same with `niri-panels.py` under `~/.config/niri/panels/`).
+  `niri validate -c ~/.config/niri/config.kdl`. mako needs `makoctl reload`. The bar, switcher, menus
+  and wallpaper are systemd user units: `systemctl --user restart niri-waybar` (or `niri-switcher`,
+  `niri-panels`, `niri-swaybg`). After adding or editing a unit, run `systemctl --user daemon-reload`.
 - **Add a new file:** put it under `config/` at the same path it has under `~/.config/`, then run `./install.sh`.
 - **Undo:** `git checkout -- <file>` or `git revert`, and niri reloads it straight away.
 - **New machine:** clone, `./install.sh --deps`, log in to niri.
@@ -212,8 +222,8 @@ this repo, so whatever you change (in either place) is already a change in git.
 ## Troubleshooting
 
 - **No password prompts:** the polkit agent isn't running. Check the path in `spawn-at-startup`.
-- **Alt+Tab does nothing:** check that the daemon is running (`pgrep -af niri-switcher`) and start it by
-  hand to see errors. `ModuleNotFoundError: gi` means it ran with the wrong Python.
+- **Alt+Tab does nothing:** check the unit (`systemctl --user status niri-switcher`) and its log
+  (`journalctl --user -u niri-switcher`). `ModuleNotFoundError: gi` means it ran with the wrong Python.
 - **Previews stay as icons:** check that `gst-inspect-1.0 pipewiresrc` and `gst-inspect-1.0 glupload` work
   (`pipewire-gstreamer`, `gstreamer1-plugins-base`).
 - **Empty clock in waybar:** you're on the stock clock module with `%-` specifiers. Keep `custom/clock`.

@@ -17,13 +17,13 @@ if [[ ${1:-} == --deps ]]; then
       python3-gobject gtk4-layer-shell glib2 \
       gstreamer1-plugins-base pipewire-gstreamer \
       mozilla-fira-sans-fonts cascadia-code-nf-fonts \
-      nm-connection-editor pavucontrol wireplumber playerctl brightnessctl
+      nm-connection-editor pavucontrol wireplumber playerctl brightnessctl swayosd udiskie awww ImageMagick hyprlock
   elif command -v pacman >/dev/null; then
     sudo pacman -S --needed --noconfirm niri waybar rofi mako swaybg swaylock mate-polkit \
       python-gobject gtk4-layer-shell glib2 \
       gst-plugins-base gst-plugin-pipewire \
       ttf-fira-sans ttf-cascadia-code-nerd \
-      nm-connection-editor pavucontrol wireplumber playerctl brightnessctl
+      nm-connection-editor pavucontrol wireplumber playerctl brightnessctl swayosd udiskie
   elif command -v zypper >/dev/null; then
     sudo zypper install -y niri waybar rofi mako swaybg swaylock mate-polkit \
       python3-gobject typelib-1_0-Gtk-4_0 typelib-1_0-Gtk4LayerShell-1_0 glib2-tools \
@@ -59,6 +59,12 @@ while IFS= read -r -d '' f; do
   ln -s "$src" "$dst"
   echo "linked     $dst"
 done < <(find . -type f -not -path "*/__pycache__/*" -print0)
+
+# bar, switcher, menus etc. are user units WantedBy=niri.service: they start with niri only, never in GNOME
+if command -v systemctl >/dev/null; then
+  systemctl --user daemon-reload
+  (cd "$repo/config/systemd/user" && systemctl --user enable -- *.service *.path) && echo "enabled    niri session units"
+fi
 
 if command -v niri >/dev/null; then
   niri validate -c "$cfg/niri/config.kdl" >/dev/null 2>&1 && echo "niri config is valid" \
