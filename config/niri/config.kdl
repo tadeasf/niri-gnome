@@ -126,6 +126,20 @@ window-rule {
     open-floating true
 }
 
+// File pickers float: portal dialogs (FileChooser goes to the gnome/gtk portal) plus in-app
+// GTK/Qt/browser dialogs, which only carry a recognisable title.
+window-rule {
+    match app-id=r#"^xdg-desktop-portal-(gnome|gtk|kde)$"#
+    // GNOME 51 portal hands FileChooser to Nautilus; normal Nautilus windows are titled by folder.
+    match app-id=r#"^org\.gnome\.Nautilus$"# title=r#"^Files$"#
+    match title=r#"^(Open|Save|Select|Choose|Upload|Export|Import)( an?)?( (File|Files|Folder|Directory|Image|As))?( …|\.\.\.)?$"#
+    match title=r#"^File Upload$"#
+    match title=r#"^Enter name of file to save to…$"#
+    open-floating true
+    default-column-width { proportion 0.5; }
+    default-window-height { proportion 0.6; }
+}
+
 // Floating windows (dialogs, picture-in-picture, Super+V) get a soft shadow so they read as "on top";
 // tiled windows stay flat and edge-to-edge. Values come from layout { shadow }.
 window-rule {
