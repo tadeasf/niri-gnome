@@ -224,7 +224,7 @@ binds {
     Mod+C { center-column; }
     Mod+Minus { set-column-width "-10%"; }
     Mod+Equal { set-column-width "+10%"; }
-    Mod+V       { toggle-window-floating; }
+    Mod+V       { spawn-sh "~/.config/niri/float-toggle.sh"; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
     Mod+W { toggle-column-tabbed-display; }
 
